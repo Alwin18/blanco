@@ -7,7 +7,7 @@ interface TaskModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (task: Partial<Task>) => void;
-  onDelete: (taskId: string) => void;
+  onDelete: (taskId: number) => void;
 }
 
 export function TaskModal({ task, isOpen, onClose, onSave, onDelete }: TaskModalProps) {

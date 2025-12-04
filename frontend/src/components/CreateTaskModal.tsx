@@ -3,10 +3,10 @@ import { useState } from 'react';
 
 interface CreateTaskModalProps {
   isOpen: boolean;
-  columnId: string;
-  projectId: string;
+  columnId: number;
+  projectId: number;
   onClose: () => void;
-  onCreate: (task: { title: string; description: string; priority: 'low' | 'medium' | 'high'; columnId: string; projectId: string }) => void;
+  onCreate: (task: { title: string; description: string; priority: 'low' | 'medium' | 'high'; columnId: number; projectId: number }) => void;
 }
 
 export function CreateTaskModal({ isOpen, columnId, projectId, onClose, onCreate }: CreateTaskModalProps) {

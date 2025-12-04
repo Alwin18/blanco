@@ -1,31 +1,30 @@
 import { useEffect, useState } from 'react';
 import { Layout } from './components/Layout';
-// import { Board } from './components/Board';
 import { Loader2 } from 'lucide-react';
 import type { Project } from './lib/type';
 import { Board } from './components/Board';
+import Auth from './auth/Auth';
+import { GetProject } from '../wailsjs/go/backend/App'
 
 function App() {
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
-
-  const dumyProject: Project = {
-    id: '1',
-    name: 'Dumy Project',
-    description: 'Dumy Project Description',
-    key: 'DUMY',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  };
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
-    loadProject();
-  }, []);
+    if (isAuthenticated) {
+      loadProject();
+    }
+  }, [isAuthenticated]);
 
   const loadProject = async () => {
-    setProject(dumyProject);
+    setProject(await GetProject(1));
     setLoading(false);
   };
+
+  if (!isAuthenticated) {
+    return <Auth onLoginSuccess={() => setIsAuthenticated(true)} />
+  }
 
   if (loading) {
     return (

@@ -6,6 +6,7 @@
   "frontend:build": "pnpm run build",
   "frontend:dev:watcher": "pnpm run dev",
   "frontend:dev:serverUrl": "auto",
+  "frontend:dev:openBrowser": true,
   "author": {
     "name": "Alwin18",
     "email": "alwinbezarius@gmail.com"

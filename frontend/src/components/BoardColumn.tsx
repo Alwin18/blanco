@@ -6,11 +6,11 @@ interface BoardColumnProps {
   column: Column;
   tasks: Task[];
   onTaskClick: (task: Task) => void;
-  onAddTask: (columnId: string) => void;
-  onDragStart: (e: React.DragEvent, taskId: string) => void;
+  onAddTask: (columnId: number) => void;
+  onDragStart: (e: React.DragEvent, taskId: number) => void;
   onDragEnd: () => void;
   onDragOver: (e: React.DragEvent) => void;
-  onDrop: (e: React.DragEvent, columnId: string) => void;
+  onDrop: (e: React.DragEvent, columnId: number) => void;
 }
 
 export function BoardColumn({
@@ -24,7 +24,7 @@ export function BoardColumn({
   onDrop,
 }: BoardColumnProps) {
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full w-full">
       <div className="flex items-center justify-between mb-4 px-1">
         <div className="flex items-center space-x-2">
           <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">

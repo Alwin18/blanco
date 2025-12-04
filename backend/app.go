@@ -11,16 +11,20 @@ import (
 
 // App struct
 type App struct {
-	ctx         context.Context
-	userHandler *handlers.UserHandler
-	authHandler *handlers.AuthHandler
+	ctx            context.Context
+	userHandler    *handlers.UserHandler
+	authHandler    *handlers.AuthHandler
+	projectHandler *handlers.ProjectHandler
+	columnHandler  *handlers.ColumnHandler
 }
 
 // NewApp creates a new App application struct
 func NewApp() *App {
 	return &App{
-		userHandler: handlers.NewUserHandler(),
-		authHandler: handlers.NewAuthHandler(),
+		userHandler:    handlers.NewUserHandler(),
+		authHandler:    handlers.NewAuthHandler(),
+		projectHandler: handlers.NewProjectHandler(),
+		columnHandler:  handlers.NewColumnHandler(),
 	}
 }
 
@@ -28,18 +32,26 @@ func NewApp() *App {
 // so we can call the runtime methods
 func (a *App) Startup(ctx context.Context) {
 	a.ctx = ctx
+	log.Println("🚀 Starting Blanco application...")
 
 	// Initialize database
+	log.Println("📊 Step 1: Database initialization")
 	if err := config.InitDatabase(); err != nil {
 		log.Fatalf("Failed to initialize database: %v", err)
 	}
 
 	// Auto-migrate models
-	if err := config.AutoMigrate(&models.User{}); err != nil {
+	log.Println("📊 Step 2: Database migration")
+	if err := config.AutoMigrate(
+		&models.User{},
+		&models.Project{},
+		&models.Column{},
+		&models.Task{},
+	); err != nil {
 		log.Fatalf("Failed to migrate database: %v", err)
 	}
 
-	log.Println("Blanco application started successfully!")
+	log.Println("✅ Blanco application started successfully!")
 }
 
 // Greet returns a greeting for the given name
@@ -107,4 +119,62 @@ func (a *App) GetCurrentUser() (*models.User, error) {
 // IsAuthenticated checks if a user is currently logged in
 func (a *App) IsAuthenticated() bool {
 	return a.authHandler.IsAuthenticated()
+}
+
+// ============================
+// Project Database Methods
+// ============================
+
+// CreateProject creates a new project in database
+func (a *App) CreateProject(name, description string) (string, error) {
+	return a.projectHandler.CreateProject(name, description)
+}
+
+// GetProject retrieves a project by ID
+func (a *App) GetProject(id uint) (*models.Project, error) {
+	return a.projectHandler.GetProject(id)
+}
+
+// GetAllProjects retrieves all projects
+func (a *App) GetAllProjects() ([]models.Project, error) {
+	return a.projectHandler.GetAllProjects()
+}
+
+// UpdateProject updates a project
+func (a *App) UpdateProject(id uint, name, description string) (string, error) {
+	return a.projectHandler.UpdateProject(id, name, description)
+}
+
+// DeleteProject deletes a project
+func (a *App) DeleteProject(id uint) (string, error) {
+	return a.projectHandler.DeleteProject(id)
+}
+
+// ============================
+// Column Database Methods
+// ============================
+
+// CreateColumn creates a new column in database
+func (a *App) CreateColumn(name string, projectID uint, position int) (*models.Column, error) {
+	return a.columnHandler.CreateColumn(name, projectID, position)
+}
+
+// GetColumn retrieves a column by ID
+func (a *App) GetColumn(id uint) (*models.Column, error) {
+	return a.columnHandler.GetColumn(id)
+}
+
+// GetAllColumns retrieves all columns
+func (a *App) GetAllColumns(projectID uint) ([]models.Column, error) {
+	return a.columnHandler.GetAllColumns(projectID)
+}
+
+// UpdateColumn updates a column
+func (a *App) UpdateColumn(id uint, name string) (*models.Column, error) {
+	return a.columnHandler.UpdateColumn(id, name)
+}
+
+// DeleteColumn deletes a column
+func (a *App) DeleteColumn(id uint) error {
+	return a.columnHandler.DeleteColumn(id)
 }

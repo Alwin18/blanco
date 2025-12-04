@@ -4,7 +4,7 @@ import { ArrowUp, Minus } from 'lucide-react';
 interface TaskCardProps {
   task: Task;
   onClick: () => void;
-  onDragStart: (e: React.DragEvent, taskId: string) => void;
+  onDragStart: (e: React.DragEvent, taskId: number) => void;
   onDragEnd: () => void;
 }
 

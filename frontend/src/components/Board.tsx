@@ -4,51 +4,30 @@ import type { Column, Project, Task } from '@/lib/type';
 import { BoardColumn } from './BoardColumn';
 import { TaskModal } from './TaskModal';
 import { CreateTaskModal } from './CreateTaskModal';
+import { GetAllColumns } from '../../wailsjs/go/backend/App'
 
 interface BoardProps {
   project: Project;
 }
 
 export function Board({ project }: BoardProps) {
-  const [columns, setColumns] = useState<Column[]>([]);
+  const [columns, setColumns] = useState<Column[] | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [createColumnId, setCreateColumnId] = useState('');
-  const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
+  const [createColumnId, setCreateColumnId] = useState<number>(0);
+  const [draggedTaskId, setDraggedTaskId] = useState<number>(0);
 
-  const dummyColumns: Column[] = [
-    {
-      id: '1',
-      created_at: new Date().toISOString(),
-      name: 'To Do',
-      position: 0,
-      project_id: project.id,
-    },
-    {
-      id: '2',
-      created_at: new Date().toISOString(),
-      name: 'In Progress',
-      position: 1,
-      project_id: project.id,
-    },
-    {
-      id: '3',
-      created_at: new Date().toISOString(),
-      name: 'Done',
-      position: 2,
-      project_id: project.id,
-    },
-  ];
+
 
   const dummyTasks: Task[] = [
     {
-      column_id: '1',
+      column_id: 1,
       created_at: new Date().toISOString(),
       description: 'Description 1',
-      id: '1',
+      id: 1,
       priority: 'low',
       position: 0,
       project_id: project.id,
@@ -62,9 +41,10 @@ export function Board({ project }: BoardProps) {
   }, [project.id]);
 
   const loadData = async () => {
+    const columns = await GetAllColumns(project.id);
     setLoading(true);
 
-    if (dummyColumns) setColumns(dummyColumns);
+    if (columns) setColumns(columns);
     if (dummyTasks) setTasks(dummyTasks);
 
     setLoading(false);
@@ -75,7 +55,7 @@ export function Board({ project }: BoardProps) {
     setIsTaskModalOpen(true);
   };
 
-  const handleAddTask = (columnId: string) => {
+  const handleAddTask = (columnId: number) => {
     setCreateColumnId(columnId);
     setIsCreateModalOpen(true);
   };
@@ -84,14 +64,14 @@ export function Board({ project }: BoardProps) {
     title: string;
     description: string;
     priority: 'low' | 'medium' | 'high';
-    columnId: string;
-    projectId: string;
+    columnId: number;
+    projectId: number;
   }) => {
     const tasksInColumn = tasks.filter((t) => t.column_id === newTask.columnId);
     const maxPosition = tasksInColumn.length > 0 ? Math.max(...tasksInColumn.map((t) => t.position)) : -1;
 
     const data: Task = {
-      id: crypto.randomUUID(),
+      id: tasks.length + 1,
       title: newTask.title,
       description: newTask.description,
       priority: newTask.priority,
@@ -113,17 +93,17 @@ export function Board({ project }: BoardProps) {
     ))
   };
 
-  const handleDeleteTask = async (taskId: string) => {
+  const handleDeleteTask = async (taskId: number) => {
     setTasks(tasks.filter((t) => t.id !== taskId));
   };
 
-  const handleDragStart = (e: React.DragEvent, taskId: string) => {
+  const handleDragStart = (e: React.DragEvent, taskId: number) => {
     setDraggedTaskId(taskId);
     e.dataTransfer.effectAllowed = 'move';
   };
 
   const handleDragEnd = () => {
-    setDraggedTaskId(null);
+    setDraggedTaskId(0);
   };
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -131,13 +111,13 @@ export function Board({ project }: BoardProps) {
     e.dataTransfer.dropEffect = 'move';
   };
 
-  const handleDrop = async (e: React.DragEvent, targetColumnId: string) => {
+  const handleDrop = async (e: React.DragEvent, targetColumnId: number) => {
     e.preventDefault();
     if (!draggedTaskId) return;
 
     const draggedTask = tasks.find((t) => t.id === draggedTaskId);
     if (!draggedTask || draggedTask.column_id === targetColumnId) {
-      setDraggedTaskId(null);
+      setDraggedTaskId(0);
       return;
     }
 
@@ -158,7 +138,7 @@ export function Board({ project }: BoardProps) {
       )
     );
 
-    setDraggedTaskId(null);
+    setDraggedTaskId(0);
   };
 
   if (loading) {
@@ -171,8 +151,8 @@ export function Board({ project }: BoardProps) {
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-[calc(100vh-140px)]">
-        {columns.map((column) => (
+      <div className="flex flex-row gap-6 h-[calc(100vh-140px)]">
+        {columns && columns.map((column) => (
           <BoardColumn
             key={column.id}
             column={column}
@@ -204,7 +184,7 @@ export function Board({ project }: BoardProps) {
         projectId={project.id}
         onClose={() => {
           setIsCreateModalOpen(false);
-          setCreateColumnId('');
+          setCreateColumnId(0);
         }}
         onCreate={handleCreateTask}
       />

@@ -3,13 +3,29 @@
 import {models} from '../models';
 import {handlers} from '../models';
 
+export function CreateColumn(arg1:string,arg2:number,arg3:number):Promise<models.Column>;
+
+export function CreateProject(arg1:string,arg2:string):Promise<string>;
+
 export function CreateUser(arg1:string,arg2:string):Promise<string>;
+
+export function DeleteColumn(arg1:number):Promise<void>;
+
+export function DeleteProject(arg1:number):Promise<string>;
 
 export function DeleteUser(arg1:number):Promise<string>;
 
+export function GetAllColumns(arg1:number):Promise<Array<models.Column>>;
+
+export function GetAllProjects():Promise<Array<models.Project>>;
+
 export function GetAllUsers():Promise<Array<models.User>>;
 
+export function GetColumn(arg1:number):Promise<models.Column>;
+
 export function GetCurrentUser():Promise<models.User>;
+
+export function GetProject(arg1:number):Promise<models.Project>;
 
 export function GetUser(arg1:number):Promise<models.User>;
 
@@ -24,5 +40,9 @@ export function Logout():Promise<string>;
 export function MyName():Promise<string>;
 
 export function Register(arg1:string,arg2:string,arg3:string):Promise<string>;
+
+export function UpdateColumn(arg1:number,arg2:string):Promise<models.Column>;
+
+export function UpdateProject(arg1:number,arg2:string,arg3:string):Promise<string>;
 
 export function UpdateUser(arg1:number,arg2:string,arg3:string):Promise<string>;
