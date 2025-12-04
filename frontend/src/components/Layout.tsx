@@ -1,0 +1,57 @@
+import { Layers, Search, Bell, User } from 'lucide-react';
+import type { ReactNode } from 'react';
+
+interface LayoutProps {
+  children: ReactNode;
+  projectName?: string;
+  projectKey?: string;
+}
+
+export function Layout({ children, projectName, projectKey }: LayoutProps) {
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div className="px-6 py-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-6">
+              <div className="flex items-center space-x-2">
+                <Layers className="w-6 h-6 text-blue-600" />
+                <span className="text-xl font-bold text-gray-900">TaskFlow</span>
+              </div>
+
+              {projectName && (
+                <div className="flex items-center space-x-2 pl-6 border-l border-gray-200">
+                  <span className="text-sm font-medium text-gray-500">{projectKey}</span>
+                  <span className="text-sm font-semibold text-gray-900">{projectName}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center space-x-4">
+              <div className="relative">
+                <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Search tasks..."
+                  className="pl-10 pr-4 py-2 w-64 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+
+              <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                <Bell className="w-5 h-5 text-gray-600" />
+              </button>
+
+              <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                <User className="w-5 h-5 text-gray-600" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="p-6">
+        {children}
+      </main>
+    </div>
+  );
+}

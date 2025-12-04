@@ -50,9 +50,9 @@ export default function Auth({ onLoginSuccess }: AuthProps) {
     }
 
     return (
-        <div className="flex justify-center items-center min-h-screen bg-gradient-to-br from-indigo-400 to-purple-600 p-4">
+        <div className="flex justify-center items-center min-h-screen bg-linear-to-br from-indigo-400 to-purple-600 p-4">
             <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.3)] p-10 w-full max-w-[450px]">
-                <h1 className="text-4xl font-bold text-center mb-2 bg-gradient-to-br from-indigo-400 to-purple-600 bg-clip-text text-transparent">BLANCO</h1>
+                <h1 className="text-4xl font-bold text-center mb-2 bg-linear-to-br from-indigo-400 to-purple-600 bg-clip-text text-transparent">BLANCO</h1>
                 <p className="text-center text-gray-500 mb-8 text-[1.1rem]">
                     {isLogin ? 'Welcome back!' : 'Create your account'}
                 </p>
@@ -118,7 +118,7 @@ export default function Auth({ onLoginSuccess }: AuthProps) {
                         />
                     </div>
 
-                    <button type="submit" className="p-4 bg-gradient-to-br from-indigo-400 to-purple-600 text-white rounded-lg text-base font-semibold cursor-pointer transition-all duration-300 mt-2 hover:-translate-y-0.5 hover:shadow-[0_10px_20px_rgba(102,126,234,0.3)] disabled:opacity-60 disabled:cursor-not-allowed" disabled={isLoading}>
+                    <button type="submit" className="p-4 bg-linear-to-br from-indigo-400 to-purple-600 text-white rounded-lg text-base font-semibold cursor-pointer transition-all duration-300 mt-2 hover:-translate-y-0.5 hover:shadow-[0_10px_20px_rgba(102,126,234,0.3)] disabled:opacity-60 disabled:cursor-not-allowed" disabled={isLoading}>
                         {isLoading ? 'Please wait...' : isLogin ? 'Login' : 'Register'}
                     </button>
                 </form>
