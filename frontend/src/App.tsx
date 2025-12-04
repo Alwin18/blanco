@@ -1,19 +1,56 @@
 import './App.css'
-import { MyName, CreateUser, GetAllUsers } from '../wailsjs/go/backend/App'
+import { MyName, GetAllUsers, CreateUser, Logout, IsAuthenticated, GetCurrentUser } from '../wailsjs/go/backend/App'
 import { useState, useEffect } from 'react'
 import { models } from '../wailsjs/go/models'
+import Auth from './components/Auth'
 
 function App() {
   const [name, setName] = useState<string>('')
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [currentUser, setCurrentUser] = useState<models.User | null>(null)
   const [users, setUsers] = useState<models.User[]>([])
   const [newUserName, setNewUserName] = useState('')
   const [newUserEmail, setNewUserEmail] = useState('')
   const [message, setMessage] = useState('')
+  const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    MyName().then(setName)
-    loadUsers()
+    initApp()
   }, [])
+
+  const initApp = async () => {
+    try {
+      setName(await MyName())
+      const authStatus = await IsAuthenticated()
+      setIsAuthenticated(authStatus)
+
+      if (authStatus) {
+        const user = await GetCurrentUser()
+        setCurrentUser(user)
+        await loadUsers()
+      }
+    } catch (err) {
+      console.error('Init error:', err)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleLoginSuccess = async () => {
+    await initApp()
+  }
+
+  const handleLogout = async () => {
+    try {
+      const response = await Logout()
+      setMessage(response)
+      setIsAuthenticated(false)
+      setCurrentUser(null)
+      setUsers([])
+    } catch (err: any) {
+      setMessage(`Error: ${err}`)
+    }
+  }
 
   const loadUsers = async () => {
     try {
@@ -36,10 +73,33 @@ function App() {
     }
   }
 
+  if (isLoading) {
+    return (
+      <div className="loading-container">
+        <div className="loading-spinner"></div>
+        <p>Loading...</p>
+      </div>
+    )
+  }
+
+  if (!isAuthenticated) {
+    return <Auth onLoginSuccess={handleLoginSuccess} />
+  }
+
   return (
     <div className="container">
-      <h1 className='bg-red-400'>BLANCO</h1>
-      <h2>{name}</h2>
+      <div className="header">
+        <div>
+          <h1 className='app-title'>BLANCO</h1>
+          <h2 className='app-subtitle'>{name}</h2>
+        </div>
+        <div className="user-info">
+          <span className="user-name">👤 {currentUser?.name}</span>
+          <button onClick={handleLogout} className="logout-btn">
+            Logout
+          </button>
+        </div>
+      </div>
 
       <div className="section">
         <h3>Create New User</h3>

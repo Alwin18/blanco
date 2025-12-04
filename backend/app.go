@@ -13,12 +13,14 @@ import (
 type App struct {
 	ctx         context.Context
 	userHandler *handlers.UserHandler
+	authHandler *handlers.AuthHandler
 }
 
 // NewApp creates a new App application struct
 func NewApp() *App {
 	return &App{
 		userHandler: handlers.NewUserHandler(),
+		authHandler: handlers.NewAuthHandler(),
 	}
 }
 
@@ -76,4 +78,33 @@ func (a *App) UpdateUser(id uint, name, email string) (string, error) {
 // DeleteUser deletes a user
 func (a *App) DeleteUser(id uint) (string, error) {
 	return a.userHandler.DeleteUser(id)
+}
+
+// ============================
+// Authentication Methods
+// ============================
+
+// Register creates a new user account
+func (a *App) Register(name, email, password string) (string, error) {
+	return a.authHandler.Register(name, email, password)
+}
+
+// Login authenticates a user
+func (a *App) Login(email, password string) (*handlers.LoginResponse, error) {
+	return a.authHandler.Login(email, password)
+}
+
+// Logout logs out the current user
+func (a *App) Logout() string {
+	return a.authHandler.Logout()
+}
+
+// GetCurrentUser returns the currently authenticated user
+func (a *App) GetCurrentUser() (*models.User, error) {
+	return a.authHandler.GetCurrentUser()
+}
+
+// IsAuthenticated checks if a user is currently logged in
+func (a *App) IsAuthenticated() bool {
+	return a.authHandler.IsAuthenticated()
 }

@@ -14,6 +14,10 @@ export function GetAllUsers() {
   return window['go']['backend']['App']['GetAllUsers']();
 }
 
+export function GetCurrentUser() {
+  return window['go']['backend']['App']['GetCurrentUser']();
+}
+
 export function GetUser(arg1) {
   return window['go']['backend']['App']['GetUser'](arg1);
 }
@@ -22,8 +26,24 @@ export function Greet(arg1) {
   return window['go']['backend']['App']['Greet'](arg1);
 }
 
+export function IsAuthenticated() {
+  return window['go']['backend']['App']['IsAuthenticated']();
+}
+
+export function Login(arg1, arg2) {
+  return window['go']['backend']['App']['Login'](arg1, arg2);
+}
+
+export function Logout() {
+  return window['go']['backend']['App']['Logout']();
+}
+
 export function MyName() {
   return window['go']['backend']['App']['MyName']();
+}
+
+export function Register(arg1, arg2, arg3) {
+  return window['go']['backend']['App']['Register'](arg1, arg2, arg3);
 }
 
 export function UpdateUser(arg1, arg2, arg3) {
