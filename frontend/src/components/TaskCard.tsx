@@ -1,13 +1,12 @@
 import { models } from '../../wailsjs/go/models';
 import { ArrowUp, Minus } from 'lucide-react';
+import { useDraggable } from '@dnd-kit/core';
 
 type Task = models.Task;
 
 interface TaskCardProps {
   task: Task;
   onClick: () => void;
-  onDragStart: (e: React.DragEvent, taskId: number) => void;
-  onDragEnd: () => void;
 }
 
 const priorityConfig = {
@@ -28,17 +27,33 @@ const priorityConfig = {
   },
 };
 
-export function TaskCard({ task, onClick, onDragStart, onDragEnd }: TaskCardProps) {
+export function TaskCard({ task, onClick }: TaskCardProps) {
   const priority = priorityConfig[task.priority as keyof typeof priorityConfig];
   const PriorityIcon = priority.icon;
 
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+    id: `task-${task.id}`,
+    data: {
+      type: 'task',
+      task,
+    },
+  });
+
+  const style = transform
+    ? {
+      transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
+    }
+    : undefined;
+
   return (
     <div
-      draggable
-      onDragStart={(e) => onDragStart(e, task.id)}
-      onDragEnd={onDragEnd}
+      ref={setNodeRef}
+      style={style}
+      {...listeners}
+      {...attributes}
       onClick={onClick}
-      className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow cursor-pointer group"
+      className={`bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-all cursor-move group ${isDragging ? 'opacity-50' : ''
+        }`}
     >
       <h3 className="text-sm font-medium text-gray-900 mb-2 group-hover:text-blue-600">
         {task.title}

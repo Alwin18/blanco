@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { DndContext, type DragEndEvent, type DragOverEvent, type DragStartEvent } from '@dnd-kit/core';
 import { models } from '../../wailsjs/go/models';
 import { BoardColumn } from './BoardColumn';
 import { TaskModal } from './TaskModal';
 import { CreateTaskModal } from './CreateTaskModal';
-import { CreateTask, DeleteTask, GetAllColumns, GetAllTasks, UpdateTask } from '../../wailsjs/go/backend/App'
+import { CreateTask, DeleteTask, GetAllColumns, GetAllTasks, UpdateTask } from '../../wailsjs/go/backend/App';
 
 type Column = models.Column;
 type Project = models.Project;
@@ -22,20 +23,17 @@ export function Board({ project }: BoardProps) {
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [createColumnId, setCreateColumnId] = useState<number>(0);
-  const [draggedTaskId, setDraggedTaskId] = useState<number>(0);
 
   useEffect(() => {
     loadData();
   }, [project.id]);
 
   const loadData = async () => {
+    setLoading(true);
     const columns = await GetAllColumns(project.id);
     const tasks = await GetAllTasks(project.id);
-    setLoading(true);
-
-    if (columns) setColumns(columns);
-    if (tasks) setTasks(tasks);
-
+    setColumns(columns);
+    setTasks(tasks);
     setLoading(false);
   };
 
@@ -49,136 +47,159 @@ export function Board({ project }: BoardProps) {
     setIsCreateModalOpen(true);
   };
 
-  const handleCreateTask = async (newTask: {
+  const handleCreateTask = async (taskData: {
     title: string;
     description: string;
-    priority: string;
-    columnId: number;
-    projectId: number;
+    priority: 'low' | 'medium' | 'high';
   }) => {
-    const tasksInColumn = tasks.filter((t) => t.column_id === newTask.columnId);
-    const maxPosition = tasksInColumn.length > 0 ? Math.max(...tasksInColumn.map((t) => t.position)) : 0;
-
-    const taskData = models.Task.createFrom({
-      id: 0,
-      title: newTask.title,
-      description: newTask.description,
-      priority: newTask.priority,
-      column_id: newTask.columnId,
-      project_id: newTask.projectId,
-      position: maxPosition + 1,
+    const task = models.Task.createFrom({
+      project_id: project.id,
+      column_id: createColumnId,
+      title: taskData.title,
+      description: taskData.description,
+      priority: taskData.priority,
+      position: tasks.filter((t) => t.column_id === createColumnId).length,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     });
 
-    await CreateTask(project.id, newTask.columnId, taskData);
-
-
-    setIsCreateModalOpen(false);
-    await loadData();
+    try {
+      await CreateTask(project.id, createColumnId, task);
+      setIsCreateModalOpen(false);
+      await loadData();
+    } catch (error) {
+      console.error('Failed to create task:', error);
+    }
   };
 
-  const handleSaveTask = async (updatedTask: Task) => {
-    await UpdateTask(updatedTask);
-    await loadData();
+  const handleSaveTask = async (task: Task) => {
+    try {
+      await UpdateTask(task);
+      setIsTaskModalOpen(false);
+      await loadData();
+    } catch (error) {
+      console.error('Failed to update task:', error);
+    }
   };
 
-  const handleDeleteTask = async (taskId: number) => {
-    await DeleteTask(taskId);
-    await loadData();
+  const handleDeleteTask = async () => {
+    if (!selectedTask) return;
+    try {
+      await DeleteTask(selectedTask.id);
+      setIsTaskModalOpen(false);
+      await loadData();
+    } catch (error) {
+      console.error('Failed to delete task:', error);
+    }
   };
 
-  const handleDragStart = (e: React.DragEvent, taskId: number) => {
-    setDraggedTaskId(taskId);
-    e.dataTransfer.effectAllowed = 'move';
+  const handleDragStart = (event: DragStartEvent) => {
+    console.log('🚀 Drag started:', event.active.id);
   };
 
-  const handleDragEnd = () => {
-    setDraggedTaskId(0);
+  const handleDragOver = (_event: DragOverEvent) => {
+    // Can be used for visual feedback during drag
   };
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-  };
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event;
 
-  const handleDrop = async (e: React.DragEvent, targetColumnId: number) => {
-    e.preventDefault();
-    if (!draggedTaskId) return;
+    if (!over) return;
 
-    const draggedTask = tasks.find((t) => t.id === draggedTaskId);
+    const taskId = parseInt(active.id.toString().replace('task-', ''));
+    const targetColumnId = parseInt(over.id.toString().replace('column-', ''));
+
+    const draggedTask = tasks.find((t) => t.id === taskId);
+
     if (!draggedTask || draggedTask.column_id === targetColumnId) {
-      setDraggedTaskId(0);
       return;
     }
 
+    console.log('🎯 Dropping task', taskId, 'into column', targetColumnId);
+
+    // Calculate new position
     const tasksInTargetColumn = tasks.filter(
-      (t) => t.column_id === targetColumnId && t.id !== draggedTaskId
+      (t) => t.column_id === targetColumnId && t.id !== taskId
     );
     const newPosition = tasksInTargetColumn.length;
-    setTasks(
-      tasks.map((t) =>
-        t.id === draggedTaskId
-          ? models.Task.createFrom({
-            ...t,
-            column_id: targetColumnId,
-            position: newPosition,
-            updated_at: new Date().toISOString(),
-          })
-          : t
-      )
+
+    // Create updated task
+    const updatedTask = models.Task.createFrom({
+      ...draggedTask,
+      column_id: targetColumnId,
+      position: newPosition,
+      updated_at: new Date().toISOString(),
+    });
+
+    // Store old state for potential rollback
+    const oldTasks = tasks;
+
+    // Optimistically update UI
+    const newTasks = tasks.map((t) =>
+      t.id === taskId ? updatedTask : t
     );
 
-    setDraggedTaskId(0);
+    setTasks(newTasks);
+    try {
+      // Persist to backend
+      await UpdateTask(updatedTask);
+      console.log('✅ Task moved successfully');
+    } catch (error) {
+      console.error('❌ Failed to update task:', error);
+      // Revert optimistic update on error
+      setTasks(oldTasks);
+    }
   };
 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
-      </div>
+        < Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+      </div >
     );
   }
 
   return (
-    <>
+    <DndContext
+      onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
+      onDragEnd={handleDragEnd}
+    >
       <div className="flex flex-row gap-6 h-[calc(100vh-140px)]">
-        {columns && columns.map((column) => (
-          <BoardColumn
-            key={column.id}
-            column={column}
-            tasks={tasks.filter((t) => t.column_id === column.id)}
-            onTaskClick={handleTaskClick}
-            onAddTask={handleAddTask}
-            onDragStart={handleDragStart}
-            onDragEnd={handleDragEnd}
-            onDragOver={handleDragOver}
-            onDrop={handleDrop}
-          />
-        ))}
+        {columns && columns.map((column) => {
+          const columnTasks = tasks.filter((t) => t.column_id === column.id);
+
+          return (
+            <BoardColumn
+              key={column.id}
+              column={column}
+              tasks={columnTasks}
+              onTaskClick={handleTaskClick}
+              onAddTask={handleAddTask}
+            />
+          );
+        })}
       </div>
 
-      <TaskModal
-        task={selectedTask}
-        isOpen={isTaskModalOpen}
-        onClose={() => {
-          setIsTaskModalOpen(false);
-          setSelectedTask(null);
-        }}
-        onSave={handleSaveTask}
-        onDelete={handleDeleteTask}
-      />
+      {selectedTask && (
+        <TaskModal
+          task={selectedTask}
+          isOpen={isTaskModalOpen}
+          onClose={() => setIsTaskModalOpen(false)}
+          onSave={handleSaveTask}
+          onDelete={handleDeleteTask}
+        />
+      )}
 
-      <CreateTaskModal
-        isOpen={isCreateModalOpen}
-        columnId={createColumnId}
-        projectId={project.id}
-        onClose={() => {
-          setIsCreateModalOpen(false);
-          setCreateColumnId(0);
-        }}
-        onCreate={handleCreateTask}
-      />
-    </>
+      {isCreateModalOpen && (
+        <CreateTaskModal
+          columnId={createColumnId}
+          projectId={project.id}
+          isOpen={isCreateModalOpen}
+          onClose={() => setIsCreateModalOpen(false)}
+          onCreate={handleCreateTask}
+        />
+      )}
+    </DndContext>
   );
 }
