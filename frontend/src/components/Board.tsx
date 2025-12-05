@@ -111,8 +111,8 @@ export function Board({ project }: BoardProps) {
     }
   };
 
-  const handleDragStart = (event: DragStartEvent) => {
-    console.log('🚀 Drag started:', event.active.id);
+  const handleDragStart = (_event: DragStartEvent) => {
+    // TODO: Implement drag start logic
   };
 
   const handleDragOver = (_event: DragOverEvent) => {
@@ -132,8 +132,6 @@ export function Board({ project }: BoardProps) {
     if (!draggedTask || draggedTask.column_id === targetColumnId) {
       return;
     }
-
-    console.log('🎯 Dropping task', taskId, 'into column', targetColumnId);
 
     // Calculate new position
     const tasksInTargetColumn = tasks.filter(
@@ -161,7 +159,7 @@ export function Board({ project }: BoardProps) {
     try {
       // Persist to backend
       await UpdateTask(updatedTask);
-      console.log('✅ Task moved successfully');
+
     } catch (error) {
       console.error('❌ Failed to update task:', error);
       // Revert optimistic update on error
@@ -184,7 +182,7 @@ export function Board({ project }: BoardProps) {
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex flex-row gap-6 h-[calc(100vh-140px)]">
+      <div className="flex flex-row gap-6 h-[calc(100vh-140px)] p-6">
         {columns && columns.map((column) => {
           const columnTasks = tasks.filter((t) => t.column_id === column.id);
 

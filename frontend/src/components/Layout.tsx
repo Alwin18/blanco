@@ -12,7 +12,7 @@ interface LayoutProps {
 export function Layout({ children, projectName, projectKey, onLogout, onBackToProjects }: LayoutProps) {
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
+      <header className="bg-white border-b border-gray-200 fixed top-0 left-0 right-0 z-50">
         <div className="px-6 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-6">
@@ -72,7 +72,7 @@ export function Layout({ children, projectName, projectKey, onLogout, onBackToPr
         </div>
       </header>
 
-      <main className="p-6">
+      <main className="pt-[73px]">
         {children}
       </main>
     </div>
