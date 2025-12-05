@@ -54,8 +54,8 @@ export function GetColumn(arg1) {
   return window['go']['backend']['App']['GetColumn'](arg1);
 }
 
-export function GetCurrentUser() {
-  return window['go']['backend']['App']['GetCurrentUser']();
+export function GetCurrentUser(arg1) {
+  return window['go']['backend']['App']['GetCurrentUser'](arg1);
 }
 
 export function GetProject(arg1) {
@@ -70,16 +70,16 @@ export function Greet(arg1) {
   return window['go']['backend']['App']['Greet'](arg1);
 }
 
-export function IsAuthenticated() {
-  return window['go']['backend']['App']['IsAuthenticated']();
+export function IsAuthenticated(arg1) {
+  return window['go']['backend']['App']['IsAuthenticated'](arg1);
 }
 
 export function Login(arg1, arg2) {
   return window['go']['backend']['App']['Login'](arg1, arg2);
 }
 
-export function Logout() {
-  return window['go']['backend']['App']['Logout']();
+export function Logout(arg1) {
+  return window['go']['backend']['App']['Logout'](arg1);
 }
 
 export function MyName() {
@@ -104,4 +104,8 @@ export function UpdateTask(arg1) {
 
 export function UpdateUser(arg1, arg2, arg3) {
   return window['go']['backend']['App']['UpdateUser'](arg1, arg2, arg3);
+}
+
+export function ValidateSession(arg1) {
+  return window['go']['backend']['App']['ValidateSession'](arg1);
 }

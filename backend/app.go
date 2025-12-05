@@ -49,6 +49,7 @@ func (a *App) Startup(ctx context.Context) {
 		&models.Project{},
 		&models.Column{},
 		&models.Task{},
+		&models.Session{}, // Add session model for persistent sessions
 	); err != nil {
 		log.Fatalf("Failed to migrate database: %v", err)
 	}
@@ -103,24 +104,29 @@ func (a *App) Register(name, email, password string) (string, error) {
 	return a.authHandler.Register(name, email, password)
 }
 
-// Login authenticates a user
+// Login authenticates a user and returns session token
 func (a *App) Login(email, password string) (*handlers.LoginResponse, error) {
 	return a.authHandler.Login(email, password)
 }
 
-// Logout logs out the current user
-func (a *App) Logout() string {
-	return a.authHandler.Logout()
+// ValidateSession validates a session token and returns the user (for auto-login)
+func (a *App) ValidateSession(token string) (*models.User, error) {
+	return a.authHandler.ValidateSession(token)
 }
 
-// GetCurrentUser returns the currently authenticated user
-func (a *App) GetCurrentUser() (*models.User, error) {
-	return a.authHandler.GetCurrentUser()
+// Logout ends the session
+func (a *App) Logout(token string) (string, error) {
+	return a.authHandler.Logout(token)
 }
 
-// IsAuthenticated checks if a user is currently logged in
-func (a *App) IsAuthenticated() bool {
-	return a.authHandler.IsAuthenticated()
+// GetCurrentUser returns the user for a given session token
+func (a *App) GetCurrentUser(token string) (*models.User, error) {
+	return a.authHandler.GetCurrentUser(token)
+}
+
+// IsAuthenticated checks if a session token is valid
+func (a *App) IsAuthenticated(token string) bool {
+	return a.authHandler.IsAuthenticated(token)
 }
 
 // ============================

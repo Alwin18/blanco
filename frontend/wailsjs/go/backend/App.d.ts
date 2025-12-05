@@ -29,7 +29,7 @@ export function GetAllUsers():Promise<Array<models.User>>;
 
 export function GetColumn(arg1:number):Promise<models.Column>;
 
-export function GetCurrentUser():Promise<models.User>;
+export function GetCurrentUser(arg1:string):Promise<models.User>;
 
 export function GetProject(arg1:number):Promise<models.Project>;
 
@@ -37,11 +37,11 @@ export function GetUser(arg1:number):Promise<models.User>;
 
 export function Greet(arg1:string):Promise<string>;
 
-export function IsAuthenticated():Promise<boolean>;
+export function IsAuthenticated(arg1:string):Promise<boolean>;
 
 export function Login(arg1:string,arg2:string):Promise<handlers.LoginResponse>;
 
-export function Logout():Promise<string>;
+export function Logout(arg1:string):Promise<string>;
 
 export function MyName():Promise<string>;
 
@@ -54,3 +54,5 @@ export function UpdateProject(arg1:number,arg2:string,arg3:string):Promise<strin
 export function UpdateTask(arg1:models.Task):Promise<void>;
 
 export function UpdateUser(arg1:number,arg2:string,arg3:string):Promise<string>;
+
+export function ValidateSession(arg1:string):Promise<models.User>;

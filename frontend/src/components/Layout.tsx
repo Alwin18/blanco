@@ -1,13 +1,14 @@
-import { Layers, Search, Bell, User } from 'lucide-react';
+import { Layers, Search, Bell, User, LogOut } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 interface LayoutProps {
   children: ReactNode;
   projectName?: string;
   projectKey?: string;
+  onLogout?: () => void;
 }
 
-export function Layout({ children, projectName, projectKey }: LayoutProps) {
+export function Layout({ children, projectName, projectKey, onLogout }: LayoutProps) {
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
@@ -44,6 +45,17 @@ export function Layout({ children, projectName, projectKey }: LayoutProps) {
               <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
                 <User className="w-5 h-5 text-gray-600" />
               </button>
+
+              {onLogout && (
+                <button
+                  onClick={onLogout}
+                  className="flex items-center space-x-2 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                  title="Logout"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Logout</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -55,3 +67,4 @@ export function Layout({ children, projectName, projectKey }: LayoutProps) {
     </div>
   );
 }
+

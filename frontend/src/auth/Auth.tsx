@@ -22,6 +22,12 @@ export default function Auth({ onLoginSuccess }: AuthProps) {
             if (isLogin) {
                 // Login
                 const response = await Login(email, password)
+
+                // Save session token to localStorage
+                if (response.sessionToken) {
+                    localStorage.setItem('sessionToken', response.sessionToken)
+                }
+
                 setMessage(response.message)
                 // Clear form
                 setEmail('')

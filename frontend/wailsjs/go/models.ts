@@ -40,6 +40,7 @@ export namespace handlers {
 	
 	export class LoginResponse {
 	    user?: models.User;
+	    sessionToken: string;
 	    message: string;
 	
 	    static createFrom(source: any = {}) {
@@ -49,6 +50,7 @@ export namespace handlers {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.user = this.convertValues(source["user"], models.User);
+	        this.sessionToken = source["sessionToken"];
 	        this.message = source["message"];
 	    }
 	

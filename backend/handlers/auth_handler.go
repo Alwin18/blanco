@@ -8,20 +8,21 @@ import (
 
 // LoginResponse represents the response after successful login
 type LoginResponse struct {
-	User    *models.User `json:"user"`
-	Message string       `json:"message"`
+	User         *models.User `json:"user"`
+	SessionToken string       `json:"sessionToken"`
+	Message      string       `json:"message"`
 }
 
 type AuthHandler struct {
-	authService *services.AuthService
-	currentUser *models.User // In-memory session (simple approach)
+	authService    *services.AuthService
+	sessionService *services.SessionService
 }
 
 // NewAuthHandler creates a new AuthHandler
 func NewAuthHandler() *AuthHandler {
 	return &AuthHandler{
-		authService: services.NewAuthService(),
-		currentUser: nil,
+		authService:    services.NewAuthService(),
+		sessionService: services.NewSessionService(),
 	}
 }
 
@@ -43,7 +44,7 @@ func (h *AuthHandler) Register(name, email, password string) (string, error) {
 	return fmt.Sprintf("User registered successfully! Welcome, %s", user.Name), nil
 }
 
-// Login authenticates a user
+// Login authenticates a user and creates a session
 func (h *AuthHandler) Login(email, password string) (*LoginResponse, error) {
 	if email == "" || password == "" {
 		return nil, fmt.Errorf("email and password are required")
@@ -54,34 +55,69 @@ func (h *AuthHandler) Login(email, password string) (*LoginResponse, error) {
 		return nil, err
 	}
 
-	// Set current user (simple in-memory session)
-	h.currentUser = user
+	// Create session for the user
+	session, err := h.sessionService.CreateSession(user.ID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create session: %w", err)
+	}
 
 	return &LoginResponse{
-		User:    user,
-		Message: fmt.Sprintf("Welcome back, %s!", user.Name),
+		User:         user,
+		SessionToken: session.Token,
+		Message:      fmt.Sprintf("Welcome back, %s!", user.Name),
 	}, nil
 }
 
-// Logout clears the current session
-func (h *AuthHandler) Logout() string {
-	if h.currentUser != nil {
-		name := h.currentUser.Name
-		h.currentUser = nil
-		return fmt.Sprintf("Goodbye, %s!", name)
+// ValidateSession validates a session token and returns the user
+func (h *AuthHandler) ValidateSession(token string) (*models.User, error) {
+	if token == "" {
+		return nil, fmt.Errorf("session token is required")
 	}
-	return "Logged out successfully"
+
+	user, err := h.sessionService.ValidateSession(token)
+	if err != nil {
+		return nil, err
+	}
+
+	return user, nil
 }
 
-// GetCurrentUser returns the currently authenticated user
-func (h *AuthHandler) GetCurrentUser() (*models.User, error) {
-	if h.currentUser == nil {
-		return nil, fmt.Errorf("no user is currently logged in")
+// Logout deletes the session
+func (h *AuthHandler) Logout(token string) (string, error) {
+	if token == "" {
+		return "", fmt.Errorf("session token is required")
 	}
-	return h.currentUser, nil
+
+	// Get user before deleting session for the goodbye message
+	user, err := h.sessionService.ValidateSession(token)
+	if err != nil {
+		// Session already invalid or expired
+		return "Logged out successfully", nil
+	}
+
+	// Delete the session
+	if err := h.sessionService.DeleteSession(token); err != nil {
+		return "", fmt.Errorf("failed to logout: %w", err)
+	}
+
+	return fmt.Sprintf("Goodbye, %s!", user.Name), nil
 }
 
-// IsAuthenticated checks if a user is logged in
-func (h *AuthHandler) IsAuthenticated() bool {
-	return h.currentUser != nil
+// GetCurrentUser returns the user for a given session token
+func (h *AuthHandler) GetCurrentUser(token string) (*models.User, error) {
+	if token == "" {
+		return nil, fmt.Errorf("session token is required")
+	}
+
+	return h.sessionService.ValidateSession(token)
+}
+
+// IsAuthenticated checks if a session token is valid
+func (h *AuthHandler) IsAuthenticated(token string) bool {
+	if token == "" {
+		return false
+	}
+
+	_, err := h.sessionService.ValidateSession(token)
+	return err == nil
 }
