@@ -10,6 +10,10 @@ export function CreateProject(arg1, arg2) {
   return window['go']['backend']['App']['CreateProject'](arg1, arg2);
 }
 
+export function CreateTask(arg1, arg2, arg3) {
+  return window['go']['backend']['App']['CreateTask'](arg1, arg2, arg3);
+}
+
 export function CreateUser(arg1, arg2) {
   return window['go']['backend']['App']['CreateUser'](arg1, arg2);
 }
@@ -22,6 +26,10 @@ export function DeleteProject(arg1) {
   return window['go']['backend']['App']['DeleteProject'](arg1);
 }
 
+export function DeleteTask(arg1, arg2, arg3) {
+  return window['go']['backend']['App']['DeleteTask'](arg1, arg2, arg3);
+}
+
 export function DeleteUser(arg1) {
   return window['go']['backend']['App']['DeleteUser'](arg1);
 }
@@ -32,6 +40,10 @@ export function GetAllColumns(arg1) {
 
 export function GetAllProjects() {
   return window['go']['backend']['App']['GetAllProjects']();
+}
+
+export function GetAllTasks(arg1) {
+  return window['go']['backend']['App']['GetAllTasks'](arg1);
 }
 
 export function GetAllUsers() {
@@ -84,6 +96,10 @@ export function UpdateColumn(arg1, arg2) {
 
 export function UpdateProject(arg1, arg2, arg3) {
   return window['go']['backend']['App']['UpdateProject'](arg1, arg2, arg3);
+}
+
+export function UpdateTask(arg1, arg2, arg3, arg4) {
+  return window['go']['backend']['App']['UpdateTask'](arg1, arg2, arg3, arg4);
 }
 
 export function UpdateUser(arg1, arg2, arg3) {

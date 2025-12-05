@@ -1,6 +1,8 @@
-import type { Task } from '@/lib/type';
+import { models } from '../../wailsjs/go/models';
 import { X, Calendar, Flag } from 'lucide-react';
 import { useState, useEffect } from 'react';
+
+type Task = models.Task;
 
 interface TaskModalProps {
   task: Task | null;
@@ -19,7 +21,7 @@ export function TaskModal({ task, isOpen, onClose, onSave, onDelete }: TaskModal
     if (task) {
       setTitle(task.title);
       setDescription(task.description);
-      setPriority(task.priority);
+      setPriority(task.priority as 'low' | 'medium' | 'high');
     }
   }, [task]);
 

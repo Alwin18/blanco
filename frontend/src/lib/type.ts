@@ -21,7 +21,7 @@ export interface Task {
     column_id: number;
     title: string;
     description: string;
-    priority: 'low' | 'medium' | 'high';
+    priority: string;
     position: number;
     created_at: string;
     updated_at: string;

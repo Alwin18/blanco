@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import type { Column, Project, Task } from '@/lib/type';
+import { models } from '../../wailsjs/go/models';
 import { BoardColumn } from './BoardColumn';
 import { TaskModal } from './TaskModal';
 import { CreateTaskModal } from './CreateTaskModal';
-import { GetAllColumns } from '../../wailsjs/go/backend/App'
+import { CreateTask, GetAllColumns, GetAllTasks } from '../../wailsjs/go/backend/App'
+
+type Column = models.Column;
+type Project = models.Project;
+type Task = models.Task;
 
 interface BoardProps {
   project: Project;
@@ -20,32 +24,17 @@ export function Board({ project }: BoardProps) {
   const [createColumnId, setCreateColumnId] = useState<number>(0);
   const [draggedTaskId, setDraggedTaskId] = useState<number>(0);
 
-
-
-  const dummyTasks: Task[] = [
-    {
-      column_id: 1,
-      created_at: new Date().toISOString(),
-      description: 'Description 1',
-      id: 1,
-      priority: 'low',
-      position: 0,
-      project_id: project.id,
-      title: 'Task 1',
-      updated_at: new Date().toISOString(),
-    }
-  ];
-
   useEffect(() => {
     loadData();
   }, [project.id]);
 
   const loadData = async () => {
     const columns = await GetAllColumns(project.id);
+    const tasks = await GetAllTasks(project.id);
     setLoading(true);
 
     if (columns) setColumns(columns);
-    if (dummyTasks) setTasks(dummyTasks);
+    if (tasks) setTasks(tasks);
 
     setLoading(false);
   };
@@ -63,15 +52,15 @@ export function Board({ project }: BoardProps) {
   const handleCreateTask = async (newTask: {
     title: string;
     description: string;
-    priority: 'low' | 'medium' | 'high';
+    priority: string;
     columnId: number;
     projectId: number;
   }) => {
     const tasksInColumn = tasks.filter((t) => t.column_id === newTask.columnId);
-    const maxPosition = tasksInColumn.length > 0 ? Math.max(...tasksInColumn.map((t) => t.position)) : -1;
+    const maxPosition = tasksInColumn.length > 0 ? Math.max(...tasksInColumn.map((t) => t.position)) : 0;
 
-    const data: Task = {
-      id: tasks.length + 1,
+    const taskData = models.Task.createFrom({
+      id: 0,
       title: newTask.title,
       description: newTask.description,
       priority: newTask.priority,
@@ -80,15 +69,19 @@ export function Board({ project }: BoardProps) {
       position: maxPosition + 1,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
-    };
+    });
 
-    setTasks([...tasks, data]);
+    await CreateTask(project.id, newTask.columnId, taskData);
+
+    // Reload tasks from backend to get the complete data
+    await loadData();
+    setIsCreateModalOpen(false);
   };
 
   const handleSaveTask = async (updatedTask: Partial<Task>) => {
     setTasks(tasks.map((t) =>
       t.id === updatedTask.id
-        ? { ...t, ...updatedTask, updated_at: new Date().toISOString() }
+        ? models.Task.createFrom({ ...t, ...updatedTask, updated_at: new Date().toISOString() })
         : t
     ))
   };
@@ -128,12 +121,12 @@ export function Board({ project }: BoardProps) {
     setTasks(
       tasks.map((t) =>
         t.id === draggedTaskId
-          ? {
+          ? models.Task.createFrom({
             ...t,
             column_id: targetColumnId,
             position: newPosition,
             updated_at: new Date().toISOString(),
-          }
+          })
           : t
       )
     );

@@ -16,6 +16,7 @@ type App struct {
 	authHandler    *handlers.AuthHandler
 	projectHandler *handlers.ProjectHandler
 	columnHandler  *handlers.ColumnHandler
+	taskHandler    *handlers.TaskHandler
 }
 
 // NewApp creates a new App application struct
@@ -25,6 +26,7 @@ func NewApp() *App {
 		authHandler:    handlers.NewAuthHandler(),
 		projectHandler: handlers.NewProjectHandler(),
 		columnHandler:  handlers.NewColumnHandler(),
+		taskHandler:    handlers.NewTaskHandler(),
 	}
 }
 
@@ -177,4 +179,28 @@ func (a *App) UpdateColumn(id uint, name string) (*models.Column, error) {
 // DeleteColumn deletes a column
 func (a *App) DeleteColumn(id uint) error {
 	return a.columnHandler.DeleteColumn(id)
+}
+
+// ============================
+// Task Database Methods
+// ============================
+
+// GetAllTasks gets all tasks for a project
+func (a *App) GetAllTasks(projectId uint) ([]models.Task, error) {
+	return a.taskHandler.GetAllTasks(projectId)
+}
+
+// CreateTask creates a new task
+func (a *App) CreateTask(projectId uint, columnId uint, task *models.Task) error {
+	return a.taskHandler.CreateTask(projectId, columnId, task)
+}
+
+// UpdateTask updates a task
+func (a *App) UpdateTask(projectId uint, columnId uint, taskId uint, task *models.Task) error {
+	return a.taskHandler.UpdateTask(projectId, columnId, taskId, task)
+}
+
+// DeleteTask deletes a task
+func (a *App) DeleteTask(projectId uint, columnId uint, taskId uint) error {
+	return a.taskHandler.DeleteTask(projectId, columnId, taskId)
 }

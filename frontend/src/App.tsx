@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Layout } from './components/Layout';
 import { Loader2 } from 'lucide-react';
-import type { Project } from './lib/type';
 import { Board } from './components/Board';
 import Auth from './auth/Auth';
 import { GetProject } from '../wailsjs/go/backend/App'
+import { models } from '../wailsjs/go/models';
+
+type Project = models.Project;
 
 function App() {
   const [project, setProject] = useState<Project | null>(null);

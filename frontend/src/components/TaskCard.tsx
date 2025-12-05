@@ -1,5 +1,7 @@
-import type { Task } from '@/lib/type';
+import { models } from '../../wailsjs/go/models';
 import { ArrowUp, Minus } from 'lucide-react';
+
+type Task = models.Task;
 
 interface TaskCardProps {
   task: Task;
@@ -27,7 +29,7 @@ const priorityConfig = {
 };
 
 export function TaskCard({ task, onClick, onDragStart, onDragEnd }: TaskCardProps) {
-  const priority = priorityConfig[task.priority];
+  const priority = priorityConfig[task.priority as keyof typeof priorityConfig];
   const PriorityIcon = priority.icon;
 
   return (

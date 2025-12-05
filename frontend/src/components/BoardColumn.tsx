@@ -1,6 +1,9 @@
-import type { Column, Task } from '@/lib/type';
+import { models } from '../../wailsjs/go/models';
 import { Plus } from 'lucide-react';
 import { TaskCard } from './TaskCard';
+
+type Column = models.Column;
+type Task = models.Task;
 
 interface BoardColumnProps {
   column: Column;
