@@ -1,4 +1,4 @@
-import { Layers, Search, Bell, User, LogOut } from 'lucide-react';
+import { Layers, Search, Bell, User, LogOut, ChevronLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 interface LayoutProps {
@@ -6,9 +6,10 @@ interface LayoutProps {
   projectName?: string;
   projectKey?: string;
   onLogout?: () => void;
+  onBackToProjects?: () => void;
 }
 
-export function Layout({ children, projectName, projectKey, onLogout }: LayoutProps) {
+export function Layout({ children, projectName, projectKey, onLogout, onBackToProjects }: LayoutProps) {
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
@@ -19,6 +20,16 @@ export function Layout({ children, projectName, projectKey, onLogout }: LayoutPr
                 <Layers className="w-6 h-6 text-blue-600" />
                 <span className="text-xl font-bold text-gray-900">TaskFlow</span>
               </div>
+
+              {projectName && onBackToProjects && (
+                <button
+                  onClick={onBackToProjects}
+                  className="flex items-center space-x-1 px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>Back to Projects</span>
+                </button>
+              )}
 
               {projectName && (
                 <div className="flex items-center space-x-2 pl-6 border-l border-gray-200">
@@ -67,4 +78,5 @@ export function Layout({ children, projectName, projectKey, onLogout }: LayoutPr
     </div>
   );
 }
+
 

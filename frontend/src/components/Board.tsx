@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { DndContext, type DragEndEvent, type DragOverEvent, type DragStartEvent } from '@dnd-kit/core';
+import {
+  DndContext,
+  type DragEndEvent,
+  type DragOverEvent,
+  type DragStartEvent,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
 import { models } from '../../wailsjs/go/models';
 import { BoardColumn } from './BoardColumn';
 import { TaskModal } from './TaskModal';
@@ -23,6 +31,16 @@ export function Board({ project }: BoardProps) {
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [createColumnId, setCreateColumnId] = useState<number>(0);
+
+  // Configure sensors with activation delay to prevent accidental drags
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        delay: 100, // 500ms delay before drag starts
+        tolerance: 5, // 5px movement tolerance
+      },
+    })
+  );
 
   useEffect(() => {
     loadData();
@@ -161,6 +179,7 @@ export function Board({ project }: BoardProps) {
 
   return (
     <DndContext
+      sensors={sensors}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}

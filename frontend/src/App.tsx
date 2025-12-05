@@ -2,15 +2,15 @@ import { useEffect, useState } from 'react';
 import { Layout } from './components/Layout';
 import { Loader2 } from 'lucide-react';
 import { Board } from './components/Board';
+import { ProjectList } from './components/ProjectList';
 import Auth from './auth/Auth';
-import { GetProject, ValidateSession, Logout } from '../wailsjs/go/backend/App'
+import { ValidateSession, Logout } from '../wailsjs/go/backend/App'
 import { models } from '../wailsjs/go/models';
 
 type Project = models.Project;
 
 function App() {
-  const [project, setProject] = useState<Project | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
 
@@ -18,12 +18,6 @@ function App() {
   useEffect(() => {
     checkSession();
   }, []);
-
-  useEffect(() => {
-    if (isAuthenticated && !checkingSession) {
-      loadProject();
-    }
-  }, [isAuthenticated, checkingSession]);
 
   const checkSession = async () => {
     const token = localStorage.getItem('sessionToken');
@@ -42,7 +36,6 @@ function App() {
     }
 
     setCheckingSession(false);
-    setLoading(false);
   };
 
   const handleLogout = async () => {
@@ -56,12 +49,15 @@ function App() {
       localStorage.removeItem('sessionToken');
     }
     setIsAuthenticated(false);
-    setProject(null);
+    setSelectedProject(null);
   };
 
-  const loadProject = async () => {
-    setProject(await GetProject(1));
-    setLoading(false);
+  const handleSelectProject = (project: Project) => {
+    setSelectedProject(project);
+  };
+
+  const handleBackToProjects = () => {
+    setSelectedProject(null);
   };
 
   if (checkingSession) {
@@ -76,31 +72,26 @@ function App() {
     return <Auth onLoginSuccess={() => setIsAuthenticated(true)} />
   }
 
-  if (loading) {
+  // Show project list if no project selected
+  if (!selectedProject) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
-      </div>
+      <Layout onLogout={handleLogout}>
+        <ProjectList onSelectProject={handleSelectProject} />
+      </Layout>
     );
   }
 
-  if (!project) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">No projects found</h2>
-          <p className="text-gray-600">Create a project to get started</p>
-        </div>
-      </div>
-    );
-  }
-
+  // Show board with selected project
   return (
-    <Layout projectName={project.name} projectKey={project.key} onLogout={handleLogout}>
-      <Board project={project} />
+    <Layout
+      projectName={selectedProject.name}
+      projectKey={selectedProject.key}
+      onLogout={handleLogout}
+      onBackToProjects={handleBackToProjects}
+    >
+      <Board project={selectedProject} />
     </Layout>
   );
 }
 
 export default App;
-
