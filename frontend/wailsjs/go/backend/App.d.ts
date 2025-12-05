@@ -15,7 +15,7 @@ export function DeleteColumn(arg1:number):Promise<void>;
 
 export function DeleteProject(arg1:number):Promise<string>;
 
-export function DeleteTask(arg1:number,arg2:number,arg3:number):Promise<void>;
+export function DeleteTask(arg1:number):Promise<void>;
 
 export function DeleteUser(arg1:number):Promise<string>;
 
@@ -51,6 +51,6 @@ export function UpdateColumn(arg1:number,arg2:string):Promise<models.Column>;
 
 export function UpdateProject(arg1:number,arg2:string,arg3:string):Promise<string>;
 
-export function UpdateTask(arg1:number,arg2:number,arg3:number,arg4:models.Task):Promise<void>;
+export function UpdateTask(arg1:models.Task):Promise<void>;
 
 export function UpdateUser(arg1:number,arg2:string,arg3:string):Promise<string>;

@@ -27,14 +27,14 @@ func (s *TaskService) CreateTask(projectId uint, columnId uint, task *models.Tas
 	return nil
 }
 
-func (s *TaskService) UpdateTask(projectId uint, columnId uint, taskId uint, task *models.Task) error {
+func (s *TaskService) UpdateTask(task *models.Task) error {
 	if err := config.GetDB().Save(task).Error; err != nil {
 		return fmt.Errorf("failed to update task: %w", err)
 	}
 	return nil
 }
 
-func (s *TaskService) DeleteTask(projectId uint, columnId uint, taskId uint) error {
+func (s *TaskService) DeleteTask(taskId uint) error {
 	if err := config.GetDB().Delete(&models.Task{}, taskId).Error; err != nil {
 		return fmt.Errorf("failed to delete task: %w", err)
 	}

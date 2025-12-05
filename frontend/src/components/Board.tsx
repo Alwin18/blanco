@@ -4,7 +4,7 @@ import { models } from '../../wailsjs/go/models';
 import { BoardColumn } from './BoardColumn';
 import { TaskModal } from './TaskModal';
 import { CreateTaskModal } from './CreateTaskModal';
-import { CreateTask, GetAllColumns, GetAllTasks } from '../../wailsjs/go/backend/App'
+import { CreateTask, DeleteTask, GetAllColumns, GetAllTasks, UpdateTask } from '../../wailsjs/go/backend/App'
 
 type Column = models.Column;
 type Project = models.Project;
@@ -73,21 +73,19 @@ export function Board({ project }: BoardProps) {
 
     await CreateTask(project.id, newTask.columnId, taskData);
 
-    // Reload tasks from backend to get the complete data
-    await loadData();
+
     setIsCreateModalOpen(false);
+    await loadData();
   };
 
-  const handleSaveTask = async (updatedTask: Partial<Task>) => {
-    setTasks(tasks.map((t) =>
-      t.id === updatedTask.id
-        ? models.Task.createFrom({ ...t, ...updatedTask, updated_at: new Date().toISOString() })
-        : t
-    ))
+  const handleSaveTask = async (updatedTask: Task) => {
+    await UpdateTask(updatedTask);
+    await loadData();
   };
 
   const handleDeleteTask = async (taskId: number) => {
-    setTasks(tasks.filter((t) => t.id !== taskId));
+    await DeleteTask(taskId);
+    await loadData();
   };
 
   const handleDragStart = (e: React.DragEvent, taskId: number) => {

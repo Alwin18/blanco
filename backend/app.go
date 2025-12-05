@@ -196,11 +196,11 @@ func (a *App) CreateTask(projectId uint, columnId uint, task *models.Task) error
 }
 
 // UpdateTask updates a task
-func (a *App) UpdateTask(projectId uint, columnId uint, taskId uint, task *models.Task) error {
-	return a.taskHandler.UpdateTask(projectId, columnId, taskId, task)
+func (a *App) UpdateTask(task *models.Task) error {
+	return a.taskHandler.UpdateTask(task)
 }
 
 // DeleteTask deletes a task
-func (a *App) DeleteTask(projectId uint, columnId uint, taskId uint) error {
-	return a.taskHandler.DeleteTask(projectId, columnId, taskId)
+func (a *App) DeleteTask(taskId uint) error {
+	return a.taskHandler.DeleteTask(taskId)
 }

@@ -26,11 +26,11 @@ func (h *TaskHandler) CreateTask(projectId uint, columnId uint, task *models.Tas
 }
 
 // UpdateTask updates a task
-func (h *TaskHandler) UpdateTask(projectId uint, columnId uint, taskId uint, task *models.Task) error {
-	return h.taskService.UpdateTask(projectId, columnId, taskId, task)
+func (h *TaskHandler) UpdateTask(task *models.Task) error {
+	return h.taskService.UpdateTask(task)
 }
 
 // DeleteTask deletes a task
-func (h *TaskHandler) DeleteTask(projectId uint, columnId uint, taskId uint) error {
-	return h.taskService.DeleteTask(projectId, columnId, taskId)
+func (h *TaskHandler) DeleteTask(taskId uint) error {
+	return h.taskService.DeleteTask(taskId)
 }

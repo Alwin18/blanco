@@ -8,7 +8,7 @@ interface TaskModalProps {
   task: Task | null;
   isOpen: boolean;
   onClose: () => void;
-  onSave: (task: Partial<Task>) => void;
+  onSave: (task: Task) => void;
   onDelete: (taskId: number) => void;
 }
 
@@ -28,12 +28,15 @@ export function TaskModal({ task, isOpen, onClose, onSave, onDelete }: TaskModal
   if (!isOpen || !task) return null;
 
   const handleSave = () => {
-    onSave({
-      id: task.id,
-      title,
-      description,
-      priority,
-    });
+    onSave(
+      models.Task.createFrom({
+        ...task,
+        title,
+        description,
+        priority,
+        updated_at: new Date().toISOString(),
+      })
+    );
     onClose();
   };
 
